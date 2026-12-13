@@ -2,7 +2,7 @@
 
 use serde_json::{Map, Value};
 
-pub use crate::capabilities::RequestFacts;
+pub use crate::capabilities::{Daybreak, RequestFacts};
 
 use crate::anthropic::{ANTHROPIC_PROTOCOL, messages_request_effort};
 use crate::chat_completions::{self, CHAT_PROTOCOL};
@@ -84,6 +84,11 @@ pub fn request_facts(protocol: &str, body: &Map<String, Value>) -> RequestFacts 
     let mut facts = RequestFacts::default();
     match protocol {
         OPENAI_PROTOCOL => {
+            facts.daybreak = body
+                .get("access_programs")
+                .and_then(|programs| programs.get("cyber"))
+                .and_then(Value::as_str)
+                .and_then(Daybreak::parse);
             facts.max_output_tokens = body
                 .get("max_output_tokens")
                 .and_then(Value::as_u64)
